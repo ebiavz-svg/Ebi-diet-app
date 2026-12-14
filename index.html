@@ -131,6 +131,7 @@ form.gf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;alig
 
 <main class="wrap">
 <section data-v="today">
+<div id="bkNag"></div>
 <div class="hero">
  <div>
   <div class="big" id="dayN">روز ۱</div>
@@ -450,7 +451,12 @@ function setDay(k,patch){const v=Object.assign({},S.days[k]||{},patch);S.days[k]
 
 const weekScore=s0=>{let n=0;for(let i=0;i<7;i++){const st=dayState(key(addD(s0,i)));if((st.m||[]).filter(Boolean).length>=4)n++}return n};
 function mealOf(M,i,st){const al=(st.alt||{})[i],L=ALT[i]||[];if(al!=null&&L[al]){const x=L[al];return i===4?[x[0]+'، به‌علاوه یک‌چهارم لیوان برنج یا نصف کف دست نان',x[1]+130,x[2]+2]:x}return M.m[i]}
+const LSget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+if(!LSget('diet-first'))LSset('diet-first',key(today()));
+function renderNag(){const last=LSget('diet-bk-at')||LSget('diet-first'),n=last?dd(parse(last),today()):0;
+ $('#bkNag').innerHTML=n>=14?`<div class="tip" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${F(n)} روز از آخرین پشتیبان گذشته. یه پشتیبان بگیر و برای Claude بفرست.</span><a class="btn pri" href="#notes" style="text-decoration:none">پشتیبان بگیر</a></div>`:''}
 function renderToday(){
+ renderNag();
  const d=cur,k=key(d),sc=SCHED[d.getDay()],M=MENUS[sc.m],T=TIMES[sc.t],st=dayState(k),done=st.m||[],sp=st.s||{};
  const n=dd(START,d)+1,isToday=k===key(today());
  $('#dayN').textContent=n>=1?'روز '+F(n):'شروع از ۲۳ آذر';
@@ -615,8 +621,8 @@ function renderNotes(){
 
 const bkText=()=>JSON.stringify({app:'diet-app',v:1,at:new Date().toISOString(),data:S});
 const bkMsg=t=>{$('#bkMsg').textContent=t};
-$('#bkCopy').onclick=async()=>{const t=bkText();try{await navigator.clipboard.writeText(t);bkMsg('کپی شد. حالا متن را برای Claude بفرست.')}catch(e){$('#bkIn').value=t;$('#bkIn').select();bkMsg('کپی خودکار نشد؛ متن داخل کادر بالاست، خودت کپی کن.')}};
-$('#bkFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkText()],{type:'application/json'}));a.download='diet-backup-'+key(today())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);bkMsg('فایل پشتیبان ذخیره شد.')};
+$('#bkCopy').onclick=async()=>{const t=bkText();try{await navigator.clipboard.writeText(t);LSset('diet-bk-at',key(today()));bkMsg('کپی شد. حالا متن را برای Claude بفرست.')}catch(e){$('#bkIn').value=t;$('#bkIn').select();bkMsg('کپی خودکار نشد؛ متن داخل کادر بالاست، خودت کپی کن.')}};
+$('#bkFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkText()],{type:'application/json'}));a.download='diet-backup-'+key(today())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);LSset('diet-bk-at',key(today()));bkMsg('فایل پشتیبان ذخیره شد.')};
 function restore(txt){let j;try{j=JSON.parse(String(txt).trim())}catch(e){bkMsg('متن پشتیبان درست نیست. کامل کپی‌اش کن.');return}
  const d=j&&j.data;if(!d||typeof d!=='object'){bkMsg('این متن پشتیبان این اپ نیست.');return}
  const old=JSON.stringify(S);
