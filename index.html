@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="برنامه غذایی">
+<meta name="theme-color" content="#0c1d1a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>برنامه غذایی من</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1d1a;--pn:#14302a;--pn2:#1b3c35;--ln:#2a5047;--ink:#f0f6f3;--mu:#a8c4ba;--ac:#c9f36b;--acd:#1d2b06;--co:#ff8f6e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.15;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:max(16px,4vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+nav{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;color:var(--mu);text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--ac);color:var(--acd)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+section[data-v]{display:none;padding-block:20px 56px}
+section[data-v].on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;background:linear-gradient(160deg,#1d443b,#12302a);border-radius:28px;padding:clamp(20px,4vw,36px);position:relative;overflow:hidden}
+.hero .big{font-size:clamp(44px,9vw,76px);font-weight:800;line-height:1}
+.hero .date{color:var(--mu);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.08);border-radius:999px;padding:5px 12px;font-size:14px}
+.chip.tr{background:var(--co);color:#2a0d04;font-weight:700}
+.chip.rs{background:var(--ac);color:var(--acd);font-weight:700}
+.ring{width:clamp(130px,26vw,190px);aspect-ratio:1}
+.ring text{fill:var(--ink);font-family:inherit}
+.dnav{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.btn{background:var(--pn2);border:1px solid var(--ln);border-radius:14px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--ac);color:var(--acd);border-color:var(--ac);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--pn);border-radius:18px;padding:14px 16px}
+.stat b{display:block;font-size:26px;font-weight:800}
+.stat span{color:var(--mu);font-size:14px}
+.bar{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.meals{display:grid;gap:10px}
+.meal{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--pn);border-radius:20px;padding:14px 16px;border:1px solid transparent}
+.meal.done{border-color:var(--ac);background:#173a2f}
+.meal .tm{font-weight:800;font-size:18px;text-align:center}
+.meal h3{font-size:17px}
+.meal h3 small{color:var(--co);font-weight:500;font-size:13px;margin-inline-start:6px}
+.meal p{margin:4px 0 0;color:var(--mu);font-size:15px}
+.meal .kc{font-size:13px;color:var(--mu);margin-top:4px}
+.tick{width:48px;height:48px;border-radius:50%;border:2px solid var(--ln);background:transparent;cursor:pointer;display:grid;place-items:center}
+.tick svg{width:24px;height:24px;stroke:var(--ln);stroke-width:3;fill:none}
+.meal.done .tick{background:var(--ac);border-color:var(--ac)}
+.meal.done .tick svg{stroke:var(--acd)}
+.card{background:var(--pn);border-radius:20px;padding:16px 18px;margin-top:14px}
+.card h2{font-size:20px;margin-bottom:8px}
+.cups{display:flex;flex-wrap:wrap;gap:6px}
+.cup{width:44px;height:52px;border-radius:6px 6px 14px 14px;border:2px solid var(--ln);background:transparent;cursor:pointer;position:relative;overflow:hidden}
+.cup.f{border-color:#6fd3ff;background:linear-gradient(#0c1d1a 25%,#4cb8e8 25%)}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+.sw input{width:22px;height:22px;accent-color:var(--ac)}
+.tip{background:#2b2a12;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}
+textarea{width:100%;min-height:90px;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;font-size:16px;resize:vertical}
+.week{display:grid;gap:8px}
+.wd{display:grid;grid-template-columns:90px minmax(0,1fr) 70px;gap:12px;align-items:center;background:var(--pn);border-radius:16px;padding:12px 14px;cursor:pointer;border:1px solid transparent;text-align:start;width:100%}
+.wd.today{border-color:var(--ac)}
+.wd .n{font-weight:700}
+.wd .s{color:var(--mu);font-size:14px}
+.wd .pc{font-weight:800;text-align:center}
+form.tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mu)}
+label.f input{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px;font-size:16px;min-height:44px;width:100%}
+#chart{width:100%;height:220px;display:block;direction:ltr}
+.adv{border-inline-start:4px solid var(--ac);padding:10px 14px;background:var(--pn2);border-radius:12px;margin-top:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:start;vertical-align:top}
+th{color:var(--mu);font-weight:500;font-size:14px}
+.scroll{overflow-x:auto}
+.del{background:none;border:0;color:var(--co);cursor:pointer;min-height:44px;padding:0 8px}
+.shop{display:grid;gap:6px}
+.shop h3{font-size:16px;color:var(--ac);margin-top:12px}
+.shop label{display:flex;gap:10px;align-items:center;min-height:44px;background:var(--pn);border-radius:12px;padding:6px 12px;cursor:pointer}
+.shop label input{width:22px;height:22px;accent-color:var(--ac)}
+.shop label.x span{text-decoration:line-through;color:var(--mu)}
+.guide h2{font-size:22px;margin:26px 0 10px;color:var(--ac)}
+.guide ol,.guide ul{padding-inline-start:22px}
+.guide li{margin-bottom:6px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.nums div{background:var(--pn);border-radius:16px;padding:12px 14px}
+.nums b{display:block;font-size:24px;font-weight:800}
+.nums span{color:var(--mu);font-size:14px}
+.note{background:var(--pn);border-radius:16px;padding:12px 16px;margin-top:10px;white-space:pre-wrap}
+.note b{display:block;color:var(--ac);font-size:14px;margin-bottom:4px}
+.empty{color:var(--mu);text-align:center;padding:30px 10px}
+#toast{position:fixed;bottom:16px;inset-inline:16px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:9}
+#toast button{background:none;border:0;color:#0a6b4d;font-weight:800;min-height:44px;cursor:pointer}
+footer{color:var(--mu);font-size:13px;text-align:center;padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+.next{display:grid;gap:2px;background:var(--ac);color:var(--acd);border-radius:20px;padding:14px 18px;margin-bottom:4px}
+.next b{font-size:20px;font-weight:800}.next span{font-size:15px}
+details{margin-top:6px}summary{cursor:pointer;color:var(--ac);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+.sx{font-size:14px;margin:6px 0}.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px}.sg b{font-size:14px;color:var(--ink)}
+details ul{margin:6px 0 0;padding-inline-start:18px;font-size:14px;color:var(--mu)}
+.alts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:14px;color:var(--mu)}
+.ab{background:var(--pn2);border:1px solid var(--ln);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.ab.on{background:var(--ac);color:var(--acd);border-color:var(--ac)}
+.sups{display:grid;gap:6px}
+.sup{display:grid;grid-template-columns:22px 56px minmax(0,1fr);gap:10px;align-items:center;min-height:44px;background:var(--pn2);border-radius:12px;padding:6px 12px;cursor:pointer}
+.sup input{width:22px;height:22px;accent-color:var(--ac)}
+.sup small{display:block;color:var(--mu);font-size:13px}
+.sup.x span{color:var(--mu);text-decoration:line-through}
+nav .wrap{align-items:center}
+.score{background:var(--pn);border-radius:20px;padding:14px 18px;margin-bottom:12px}.score b{display:block;font-size:30px;font-weight:800;color:var(--ac)}.score span{color:var(--mu);font-size:14px}
+.dpk{grid-column:1/-1;display:grid;gap:4px;font-size:14px;color:var(--mu)}.dpk div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dpk b{color:var(--ink);font-size:16px;flex:1;text-align:center;min-width:140px}
+form.gf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:12px}
+@media(max-width:600px){form.gf{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.ring{justify-self:center}.meal{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:12px}form.tr{grid-template-columns:repeat(2,minmax(0,1fr))}.wd{grid-template-columns:76px minmax(0,1fr) 56px}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="#today">امروز</a><a href="#week">هفته</a><a href="#track">پیگیری</a><a href="#shop">لیست خرید</a><a href="#guide">راهنما</a><a href="#gym">باشگاه</a><a href="#notes">یادداشت‌ها</a>
+</div></nav>
+
+<main class="wrap">
+<section data-v="today">
+<div class="hero">
+ <div>
+  <div class="big" id="dayN">روز ۱</div>
+  <div class="date" id="dayDate"></div>
+  <div class="chips" id="dayChips"></div>
+ </div>
+ <svg class="ring" viewBox="0 0 120 120" id="ring" aria-label="پیشرفت وعده‌های امروز"></svg>
+</div>
+<div class="dnav">
+ <button class="btn" id="prevD" type="button">روز قبل</button>
+ <button class="btn pri" id="todayD" type="button">امروز</button>
+ <button class="btn" id="nextD" type="button">روز بعد</button>
+</div>
+<div class="next" id="nextCard"></div>
+<div class="stats" id="stats"></div>
+<div id="thuTip"></div>
+<div class="meals" id="meals"></div>
+<div class="card"><h2>مکمل‌های امروز</h2><div class="sups" id="sups"></div></div>
+<div class="card" id="freeCard"></div>
+<div class="card">
+ <h2>آب امروز</h2>
+ <div class="cups" id="cups"></div>
+ <div class="kc" id="cupTxt" style="color:var(--mu);margin-top:6px"></div>
+</div>
+<div class="card">
+ <h2>یادداشت امروز</h2>
+ <textarea id="dayNote" placeholder="مثلا: اشتهام زیاد بود، اسکوات ۶۰ کیلو ۸ تکرار..."></textarea>
+</div>
+</section>
+
+<section data-v="week">
+<h1 style="font-size:clamp(30px,6vw,44px)">هفته</h1>
+<div class="dnav">
+ <button class="btn" id="prevW" type="button">هفته قبل</button>
+ <button class="btn pri" id="thisW" type="button">این هفته</button>
+ <button class="btn" id="nextW" type="button">هفته بعد</button>
+</div>
+<div class="score" id="wScore"></div>
+<div class="week" id="weekList"></div>
+<p style="color:var(--mu);font-size:14px">روی هر روز بزنی، منوی همان روز باز می‌شود.</p>
+</section>
+
+<section data-v="track">
+<h1 style="font-size:clamp(30px,6vw,44px)">پیگیری وزن و دور کمر</h1>
+<p style="color:var(--mu)">هر جمعه صبح، ناشتا و بعد از دستشویی وزن کن. دور کمر را روی ناف بگیر.</p>
+<form class="tr" id="trForm">
+ <div class="dpk"><span>تاریخ</span><div><button class="btn" type="button" data-dp="trDate" data-s="-1">روز قبل</button><b id="trDateL"></b><button class="btn" type="button" data-dp="trDate" data-s="1">روز بعد</button></div><input type="hidden" id="trDate"></div>
+ <label class="f">وزن (کیلو)<input type="number" id="trW" step="0.1" min="30" max="200" inputmode="decimal"></label>
+ <label class="f">دور کمر (سانتی‌متر)<input type="number" id="trWa" step="0.5" min="40" max="200" inputmode="decimal"></label>
+ <button class="btn pri" type="submit">ثبت</button>
+</form>
+<div class="card">
+ <h2>روند وزن</h2>
+ <svg id="chart" role="img" aria-label="نمودار وزن"></svg>
+ <div class="adv" id="adv"></div>
+</div>
+<div class="card scroll">
+ <table><thead><tr><th>تاریخ</th><th>وزن</th><th>دور کمر</th><th></th></tr></thead><tbody id="trList"></tbody></table>
+</div>
+</section>
+
+<section data-v="shop">
+<h1 style="font-size:clamp(30px,6vw,44px)">لیست خرید هفته</h1>
+<div class="dnav"><span id="shopWk" style="color:var(--mu);align-self:center"></span><button class="btn" id="shopReset" type="button">از اول</button></div>
+<div class="shop" id="shopList"></div>
+</section>
+
+<section data-v="guide" class="guide">
+<h1 style="font-size:clamp(30px,6vw,44px)">راهنمای کامل برنامه</h1>
+<p>هدف: <b>حجم تمیز و آهسته</b>؛ برگرداندن عضله‌ای که در یک سال گذشته از دست رفته، بدون بالا رفتن چربی. اسکن ۱۵ آبان ۱۴۰۵ نسبت به مهر ۱۴۰۴: وزن ۱.۲ کیلو کمتر، عضله اسکلتی ۱.۱ کیلو کمتر و درصد چربی از ۱۵.۹٪ به ۱۷.۱٪.</p>
+<div class="nums">
+ <div><b>۷۰.۸</b><span>وزن فعلی (کیلو)</span></div>
+ <div><b>۳۲.۷</b><span>عضله اسکلتی (کیلو)</span></div>
+ <div><b>۱۷.۱٪</b><span>درصد چربی</span></div>
+ <div><b>۲۷۰۰</b><span>کالری روز تمرین</span></div>
+ <div><b>۲۴۵۰</b><span>کالری روز استراحت</span></div>
+ <div><b>۱۴۰ تا ۱۷۰</b><span>پروتئین روزانه (گرم، با وی)</span></div>
+</div>
+<p style="color:var(--mu);font-size:15px">چربی روزانه حدود ۷۰ گرم. سرعت هدف: ۰.۵ تا ۱ کیلو افزایش وزن در ماه. کالری نگهداری حدود ۲۴۰۰ تخمین زده شده (متابولیسم پایه ۱۶۳۷ × حدود ۱.۴۵).</p>
+
+<h2>۶ قانون ساده</h2>
+<ol>
+<li><b>پروتئین در هر ۵ وعده.</b> مرغ، گوشت، ماهی، تخم‌مرغ، ماست، شیر یا پنیر.</li>
+<li><b>وعده‌ها را جا نینداز.</b> فاصله ۲.۵ تا ۳ ساعت، تا گرسنگی شدید پیش نیاید.</li>
+<li><b>اول سالاد یا سبزی، بعد غذا.</b></li>
+<li><b>۲.۵ تا ۳ لیتر آب در روز.</b> نوشابه، آبمیوه صنعتی و شیرینی حذف.</li>
+<li><b>۷ تا ۸ ساعت خواب.</b></li>
+<li><b>تمرین پیشرونده.</b> هر هفته در هر حرکت کمی وزنه یا یک تکرار بیشتر.</li>
+</ol>
+<p>مقدارها با پیمانه‌های خانه نوشته شده: «۱ لیوان» یعنی لیوان آب‌خوری معمولی، «کاسه کوچک» یعنی کاسه ماست‌خوری، «کف دست» یعنی کف دست خودت بدون انگشت‌ها. برنج و ماکارونی پخته اندازه گرفته می‌شوند و جو دوسر خشک. «یا» یعنی فقط یکی را انتخاب کن.</p>
+
+<h2>ساعت وعده‌ها</h2>
+<div class="scroll"><table>
+<thead><tr><th>وعده</th><th>یکشنبه و سه‌شنبه</th><th>پنج‌شنبه</th><th>استراحت</th></tr></thead>
+<tbody>
+<tr><td>صبحانه</td><td>۷:۳۰</td><td>۷:۳۰</td><td>۷:۳۰</td></tr>
+<tr><td>میان‌وعده صبح</td><td>۱۰:۰۰</td><td>۱۰:۰۰</td><td>۱۰:۳۰</td></tr>
+<tr><td>ناهار</td><td>۱۳:۰۰</td><td>۱۲:۰۰</td><td>۱۳:۳۰</td></tr>
+<tr><td>میان‌وعده عصر</td><td>۱۷:۳۰ قبل تمرین</td><td>۱۶:۳۰ بعد تمرین</td><td>۱۷:۰۰</td></tr>
+<tr><td>شام</td><td>۲۰:۳۰ بعد تمرین</td><td>۲۰:۳۰</td><td>۲۰:۳۰</td></tr>
+</tbody></table></div>
+
+<h2>هر وقت گرسنه شدی (هر کدام زیر ۱۰۰ کالری)</h2>
+<ul>
+<li>۲ خیار، هویج، کاهو یا کرفس (هر قدر خواستی)</li>
+<li>۱ کاسه سوپ سبزیجات بدون خامه</li>
+<li>۱ لیوان دوغ کم‌نمک</li>
+<li>۱ سیب یا پرتقال یا ۲ نارنگی</li>
+<li>۲ سفیده تخم‌مرغ آب‌پز</li>
+<li>ماست کم‌چرب ۴ قاشق غذاخوری</li>
+<li>پاپ‌کورن خانگی بدون کره، ۲ قاشق غذاخوری ذرت خام</li>
+<li>چای، قهوه یا دمنوش بدون شکر</li>
+</ul>
+<p><b>سهمیه آزاد روزانه:</b> تا ۱۵۰ کالری برای هوس، مثلا ۲ مربع شکلات تلخ یا ۲ خرمای اضافه. <b>ترفندها:</b> غذا را در ۱۵ تا ۲۰ دقیقه بخور، در بشقاب کوچک‌تر بکش و قبل از هر وعده ۱ لیوان آب بنوش.</p>
+
+<h2>وعده آزاد هفتگی</h2>
+<p>هفته‌ای یک بار (پنج‌شنبه یا جمعه) شام را بیرون بخور، بدون عذاب وجدان. آن روز نان صبحانه را نصف کن، برنج ناهار را نصف لیوان کن و میان‌وعده عصر فقط میوه باشد. پروتئین را کم نکن.</p>
+<div class="scroll"><table>
+<thead><tr><th>غذا</th><th>سفارش پیشنهادی</th><th>کالری تقریبی</th></tr></thead>
+<tbody>
+<tr><td>پیتزا</td><td>۳ تا ۴ برش از پیتزای متوسط و سالاد</td><td>۸۵۰ تا ۱۱۰۰</td></tr>
+<tr><td>برگر</td><td>برگر تکی (نه دوبل) و سیب‌زمینی کوچک یا شریکی</td><td>۸۰۰ تا ۱۰۰۰</td></tr>
+<tr><td>مرغ سوخاری</td><td>۲ تا ۳ تکه و سالاد کلم، سیب‌زمینی شریکی</td><td>۷۰۰ تا ۹۰۰</td></tr>
+</tbody></table></div>
+<p>نوشیدنی: نوشابه زیرو یا دوغ. فردایش برنامه عادی؛ نه جبران، نه گرسنگی کشیدن.</p>
+
+<h2>جایگزین‌ها</h2>
+<p>برای وقتی است که فقط یک چیز از وعده را نداری: از همان ردیف <b>فقط یکی</b> را جایش بردار. بقیه وعده همان می‌ماند.</p>
+<div class="scroll"><table>
+<thead><tr><th>گروه</th><th>یکی از این‌ها</th></tr></thead>
+<tbody>
+<tr><td>پروتئین (حدود ۴۰ گرم)</td><td>سینه مرغ ۱ تکه کف دست به کلفتی ۲ انگشت، یا ماهی ۱ فیله کف دست، یا گوشت لخم ۱ تکه کف دست، یا ۱ و نیم قوطی تن ماهی، یا ۲ تخم‌مرغ و ۴ سفیده با هم</td></tr>
+<tr><td>نشاسته (حدود ۲۶۰ کالری)</td><td>برنج ۱ لیوان، یا نان ۲ کف دست، یا ۲ سیب‌زمینی متوسط، یا ماکارونی پخته ۱ لیوان، یا جو دوسر ۷ قاشق غذاخوری</td></tr>
+<tr><td>چربی (حدود ۹۰ کالری)</td><td>۱ قاشق غذاخوری روغن زیتون، یا ۳ مغز گردو، یا ۱۲ دانه بادام، یا ۱ قاشق غذاخوری کره بادام‌زمینی، یا یک‌سوم آووکادو</td></tr>
+<tr><td>لبنیات (حدود ۱۲۰ کالری)</td><td>ماست کم‌چرب ۱ کاسه کوچک (۸ قاشق)، یا ۱ لیوان شیر کم‌چرب، یا ۲ لیوان دوغ</td></tr>
+<tr><td>میوه (حدود ۸۰ کالری)</td><td>۱ سیب، یا ۱ پرتقال، یا ۱ موز کوچک، یا ۳ خرما، یا ۱ لیوان انگور</td></tr>
+</tbody></table></div>
+<p>برای ناهارهایی که با خودت می‌بری، مرغ و برنج را یک‌جا برای ۲ تا ۳ روز بپز.</p>
+
+<h2>غذاهای جایگزین</h2>
+<p>هر وعده در صفحه امروز چند گزینه هم‌کالری دارد: زیر وعده «عوض کردن غذا» را بزن و یکی را انتخاب کن. صبحانه: نان و پنیر و تخم‌مرغ، املت، جو دوسر با شیر یا عدسی. میان‌وعده‌ها: ماست و میوه، نان و پنیر، ساندویچ تخم‌مرغ، شیر و خرما، ساندویچ تن و غیره. ناهار و شام: چلو مرغ، عدس‌پلو با مرغ، قورمه‌سبزی، ماکارونی، کوکو سبزی، کوبیده و لوبیاپلو. اگر یکی از این‌ها را برای شام انتخاب کنی، یک‌چهارم لیوان برنج یا نصف کف دست نان اضافه کن.</p>
+
+<h2>مکمل‌ها</h2>
+<div class="scroll"><table>
+<thead><tr><th>مکمل</th><th>کی</th><th>نکته</th></tr></thead>
+<tbody>
+<tr><td>کراتین ۳ تا ۵ گرم</td><td>هر روز، ۷:۳۰ با صبحانه</td><td>روزهای استراحت هم بخور. ۳ هفته اول ۱ تا ۲ کیلو آب در عضله جمع می‌کند که چربی نیست.</td></tr>
+<tr><td>الگومد</td><td>هر روز، ۱۰:۰۰ و ۱۷:۰۰</td><td>همراه میان‌وعده‌ها</td></tr>
+<tr><td>امگا ۳</td><td>یک روز در میان (از ۲۴ آذر)، با ناهار</td><td>با غذای چرب بهتر جذب می‌شود</td></tr>
+<tr><td>پروتئین وی ۱ اسکوپ</td><td>روزهای تمرین، درست بعد باشگاه</td><td>۱۲۰ کالری و ۲۴ گرم پروتئین. برای همین گوشت یا ماهی شام روزهای تمرین نصف شده.</td></tr>
+</tbody></table></div>
+
+<h2>قانون تنظیم (هر ۲ هفته)</h2>
+<ul>
+<li>وزن در ۲ تا ۳ هفته تکان نخورد: روزی ۱۵۰ کالری اضافه کن (۱ موز یا ۵۰ گرم برنج بیشتر در شام).</li>
+<li>بیش از ۱.۵ کیلو در ماه اضافه شد یا دور کمر بیش از ۲ سانت در ماه بالا رفت: روزی ۱۵۰ کالری کم کن.</li>
+<li>ماهی ۰.۵ تا ۱ کیلو اضافه شد و قدرتت بالا رفت: دست نزن.</li>
+</ul>
+
+<h2>نکته کبد</h2>
+<p>کبد چرب گرید ۱ با همین برنامه مشکلی ندارد. فقط نوشابه، آبمیوه صنعتی، شیرینی و سرخ‌کردنی را محدود به همان وعده آزاد هفتگی کن. ورزش منظم و چربی احشایی پایین (سطح ۶) به نفع کبدت است.</p>
+
+<h2>فرض‌ها و یادآوری</h2>
+<ul>
+<li>فرض شده همه غذاها را می‌خوری و ناهار را از خانه می‌بری.</li>
+<li>کالری‌ها تخمینی و گرد شده‌اند و ممکن است ۱۰٪ خطا داشته باشند. پیگیری وزن همین خطا را جبران می‌کند.</li>
+<li>این برنامه بر اساس اسکن ۱۵ آبان ۱۴۰۵ و راهنماهای رایج تغذیه ورزشی است و جای مشاوره با متخصص تغذیه یا پزشک را نمی‌گیرد.</li>
+</ul>
+</section>
+
+<section data-v="gym">
+<h1 style="font-size:clamp(30px,6vw,44px)">دفترچه باشگاه</h1>
+<p style="color:var(--mu)">هر حرکت را با وزنه و تکرار ثبت کن. دفعه بعد سعی کن کمی وزنه یا یک تکرار بیشتر بزنی.</p>
+<form class="gf" id="gForm">
+ <div class="dpk"><span>تاریخ</span><div><button class="btn" type="button" data-dp="gDate" data-s="-1">روز قبل</button><b id="gDateL"></b><button class="btn" type="button" data-dp="gDate" data-s="1">روز بعد</button></div><input type="hidden" id="gDate"></div>
+ <label class="f">حرکت<input id="gEx" list="exList" required autocomplete="off" placeholder="مثلا اسکوات"></label>
+ <label class="f">وزنه (کیلو)<input type="number" id="gW" step="0.5" min="0" max="500" inputmode="decimal"></label>
+ <label class="f">ست<input type="number" id="gS" min="1" max="20" value="3" inputmode="numeric"></label>
+ <label class="f">تکرار<input type="number" id="gR" min="1" max="100" inputmode="numeric" required></label>
+ <button class="btn pri" type="submit">افزودن</button>
+</form>
+<datalist id="exList"></datalist>
+<div class="adv" id="gPrev">اسم حرکت را بنویس تا رکورد دفعه قبلش را ببینی.</div>
+<div class="card scroll"><h2 id="gTitle">جلسه امروز</h2><table><thead><tr><th>حرکت</th><th>وزنه</th><th>ست × تکرار</th><th></th></tr></thead><tbody id="gList"></tbody></table></div>
+<div class="card scroll"><h2>بهترین رکوردها</h2><table><thead><tr><th>حرکت</th><th>بیشترین وزنه</th><th>آخرین بار</th></tr></thead><tbody id="gBest"></tbody></table></div>
+</section>
+
+<section data-v="notes">
+<h1 style="font-size:clamp(30px,6vw,44px)">یادداشت‌ها</h1>
+<p style="color:var(--mu)">یادداشت هر روز را از صفحه «امروز» بنویس. همه اینجا جمع می‌شوند.</p>
+<div id="noteList"></div>
+<div class="card" id="backup">
+ <h2>پشتیبان و بازگردانی</h2>
+ <p style="color:var(--mu);font-size:15px">همه اطلاعاتت (وعده‌ها، آب، مکمل‌ها، وزن، باشگاه، خرید و یادداشت‌ها) فقط روی همین گوشی است. هر چند هفته «کپی پشتیبان» را بزن و متن را برای Claude بفرست تا نگهش دارد.</p>
+ <div class="dnav"><button class="btn pri" type="button" id="bkCopy">کپی پشتیبان</button><button class="btn" type="button" id="bkFile">ذخیره فایل پشتیبان</button></div>
+ <label class="f" for="bkIn" style="margin-top:8px">برای بازگردانی، متن پشتیبان را اینجا بچسبان</label>
+ <textarea id="bkIn" placeholder="متن پشتیبان"></textarea>
+ <div class="dnav"><button class="btn" type="button" id="bkRestore">بازگردانی</button><label class="btn" style="display:inline-flex;align-items:center">از فایل<input type="file" id="bkFileIn" accept=".json,application/json,text/plain" hidden></label></div>
+ <div class="kc" id="bkMsg" role="status" style="color:var(--mu)"></div>
+</div>
+</section>
+</main>
+<div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB">برگردان</button></div>
+<footer id="status">در حال آماده‌سازی…</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const F=n=>Number(n).toLocaleString('fa-IR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=k=>{const[a,b,c]=String(k).split('-').map(Number);return new Date(a,b-1,c)};
+const dd=(a,b)=>Math.round((b-a)/864e5);
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const START=new Date(2026,11,14),SCAN=new Date(2027,1,14);
+const fmt=o=>{try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',o)}catch(e){return new Intl.DateTimeFormat('fa-IR',o)}};
+const jP=fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'}),jWd=fmt({weekday:'long'});
+const part=(d,t)=>(jP.formatToParts(d).find(x=>x.type===t)||{}).value||'';
+const jLong={format:d=>`${part(d,'weekday')} ${part(d,'day')} ${part(d,'month')} ${part(d,'year')}`},jShort={format:d=>`${part(d,'day')} ${part(d,'month')}`};
+
+const NAMES=['صبحانه','میان‌وعده صبح','ناهار','میان‌وعده عصر','شام'];
+const TIMES={eve:['۷:۳۰','۱۰:۰۰','۱۳:۰۰','۱۷:۳۰','۲۰:۳۰'],thu:['۷:۳۰','۱۰:۰۰','۱۲:۰۰','۱۶:۳۰','۲۰:۳۰'],rest:['۷:۳۰','۱۰:۳۰','۱۳:۳۰','۱۷:۰۰','۲۰:۳۰']};
+const SUB={eve:['','','','قبل تمرین','بعد تمرین'],thu:['','','قبل تمرین','بعد تمرین',''],rest:['','','','','']};
+const MENUS={
+ tA:{n:'تمرین الف',k:2700,p:150,m:[
+  ['نان سنگک یا بربری ۲ کف دست (۱۰۰ گرم)، ۲ تخم‌مرغ آب‌پز، پنیر ۱ قوطی کبریت، ۳ مغز گردو، گوجه و خیار',610,29],
+  ['ماست کم‌چرب ۱ کاسه کوچک (۸ قاشق غذاخوری)، ۱ سیب',200,7],
+  ['برنج ۱ لیوان، سینه مرغ ۱ تکه کف دست به کلفتی ۲ انگشت (۱۵۰ گرم)، سالاد شیرازی',600,50],
+  ['جو دوسر ۶ قاشق غذاخوری پخته با ۱ لیوان شیر کم‌چرب، ۱ موز، ۳ خرما',520,17],
+  ['برنج ۱ و یک‌چهارم لیوان، گوشت لخم یا کباب تابه‌ای نصف کف دست (نصف، چون وی خوردی)، ماست ۴ قاشق غذاخوری، سالاد با ۱ قاشق غذاخوری روغن زیتون',650,26]]},
+ tB:{n:'تمرین ب',k:2700,p:170,m:[
+  ['جو دوسر ۶ قاشق غذاخوری با ۱ لیوان شیر کم‌چرب، ۱ موز، ۱ قاشق غذاخوری کره بادام‌زمینی، ۲ تخم‌مرغ آب‌پز',690,34],
+  ['نان ۱ کف دست، پنیر ۱ قوطی کبریت، خیار و گوجه',235,10],
+  ['عدس‌پلو (برنج سه‌چهارم لیوان و عدس پخته نصف لیوان)، سینه مرغ ۱ تکه کف دست، ماست ۴ قاشق غذاخوری',615,54],
+  ['ساندویچ: نان ۱ و نیم کف دست با نصف قوطی تن ماهی (روغنش گرفته)، گوجه و خیار، ۱ سیب',380,19],
+  ['ماهی قزل‌آلا نصف فیله کف دست (نصف، چون وی خوردی)، ۲ سیب‌زمینی آب‌پز متوسط، نان ۱ کف دست، سالاد با ۱ قاشق غذاخوری روغن زیتون',660,30]]},
+ rA:{n:'استراحت الف',k:2450,p:140,m:[
+  ['نان ۱ و نیم کف دست، ۲ تخم‌مرغ آب‌پز، پنیر ۱ قوطی کبریت، ۳ مغز گردو، گوجه و خیار',560,27],
+  ['ماست کم‌چرب ۱ کاسه کوچک (۸ قاشق غذاخوری)، ۱ سیب',200,7],
+  ['برنج ۱ لیوان، سینه مرغ ۱ تکه کف دست به کلفتی ۲ انگشت، سالاد شیرازی',600,50],
+  ['۱ لیوان شیر کم‌چرب، ۳ خرما، ۱۲ دانه بادام، ۱ پرتقال',340,11],
+  ['خوراک گوشت لخم ۱ تکه کف دست با ۱ سیب‌زمینی بزرگ، نان ۱ کف دست، ماست ۴ قاشق غذاخوری، سالاد بزرگ با ۱ قاشق غذاخوری روغن زیتون',755,44]]},
+ rB:{n:'استراحت ب',k:2450,p:145,m:[
+  ['املت ۲ تخم‌مرغ و ۲ سفیده با گوجه (۱ قاشق چای‌خوری روغن)، نان ۱ و نیم کف دست',460,27],
+  ['ماست کم‌چرب ۱ کاسه کوچک (۸ قاشق غذاخوری)، جو دوسر ۴ قاشق غذاخوری، ۱ سیب رنده‌شده',355,12],
+  ['قورمه‌سبزی کم‌روغن ۱ کاسه (گوشتش حدود کف دست)، برنج ۱ لیوان، سالاد',660,33],
+  ['نان ۱ کف دست، نصف قوطی تن ماهی، خیار، ۳ مغز گردو',345,19],
+  ['سینه مرغ گریل ۱ تکه کف دست به کلفتی ۲ انگشت، ۱ سیب‌زمینی بزرگ، ماست ۴ قاشق غذاخوری، سالاد با ۱ قاشق غذاخوری روغن زیتون',620,54]]}
+};
+// getDay: 0 Sun ... 6 Sat
+const SCHED={0:{m:'tA',t:'eve',g:'۱۹:۰۰'},1:{m:'rB',t:'rest'},2:{m:'tB',t:'eve',g:'۱۹:۰۰'},3:{m:'rA',t:'rest'},4:{m:'tA',t:'thu',g:'۱۵:۰۰'},5:{m:'rB',t:'rest'},6:{m:'rA',t:'rest'}};
+const TM={eve:[450,600,780,1050,1230],thu:[450,600,720,990,1230],rest:[450,630,810,1020,1230]};
+const MAIN=[
+ ['ماکارونی پخته ۱ لیوان پر با سینه مرغ ۱ تکه کف دست و سس گوجه، سالاد',600,48,'ماکارونی'],
+ ['کوکو سبزی با ۳ تخم‌مرغ و ۲ سفیده، نان ۱ و نیم کف دست، ماست ۴ قاشق غذاخوری، سالاد',620,37,'کوکو سبزی'],
+ ['کباب کوبیده خانگی (۲ سیخ کوچک با گوشت کم‌چرب)، برنج ۱ لیوان، گوجه کبابی، سالاد',620,43,'کوبیده'],
+ ['لوبیاپلو (برنج سه‌چهارم لیوان با لوبیا سبز و گوشت چرخ‌کرده کم‌چرب نصف کف دست)، ماست ۴ قاشق غذاخوری',600,35,'لوبیاپلو'],
+ ['برنج ۱ لیوان، سینه مرغ ۱ تکه کف دست به کلفتی ۲ انگشت، سالاد شیرازی',600,50,'چلو مرغ'],
+ ['قورمه‌سبزی کم‌روغن ۱ کاسه (گوشتش حدود کف دست)، برنج ۱ لیوان، سالاد',660,33,'قورمه‌سبزی'],
+ ['عدس‌پلو (برنج سه‌چهارم لیوان و عدس پخته نصف لیوان)، سینه مرغ ۱ تکه کف دست، ماست ۴ قاشق غذاخوری',615,54,'عدس‌پلو با مرغ']];
+const ALT={
+ 0:[['نان ۲ کف دست، ۲ تخم‌مرغ آب‌پز، پنیر ۱ قوطی کبریت، ۳ مغز گردو، گوجه و خیار',610,29,'نان و پنیر و تخم‌مرغ'],
+    ['املت ۲ تخم‌مرغ و ۲ سفیده با گوجه (۱ قاشق چای‌خوری روغن)، نان ۲ کف دست، پنیر نصف قوطی کبریت',560,31,'املت'],
+    ['جو دوسر ۶ قاشق غذاخوری با ۱ لیوان شیر کم‌چرب، ۱ موز، ۱ قاشق غذاخوری کره بادام‌زمینی، ۲ تخم‌مرغ آب‌پز',690,34,'جو دوسر با شیر'],
+    ['عدسی ۱ کاسه بزرگ (۱ و نیم لیوان)، نان ۱ کف دست، ۲ تخم‌مرغ آب‌پز',630,44,'عدسی']],
+ 1:[['ماست کم‌چرب ۱ کاسه کوچک (۸ قاشق غذاخوری)، ۱ سیب',200,7,'ماست و میوه'],
+    ['نان ۱ کف دست، پنیر ۱ قوطی کبریت، خیار و گوجه',235,10,'نان و پنیر'],
+    ['۱ تخم‌مرغ آب‌پز و ۲ سفیده لای نان ۱ کف دست، خیار',250,18,'ساندویچ تخم‌مرغ'],
+    ['۱ لیوان دوغ، ۲ خرما، ۱۰ دانه بادام',190,7,'دوغ و خرما و بادام']],
+ 3:[['۱ لیوان شیر کم‌چرب، ۳ خرما، ۱۲ دانه بادام، ۱ پرتقال',340,11,'شیر و خرما'],
+    ['ساندویچ: نان ۱ و نیم کف دست با نصف قوطی تن ماهی، گوجه و خیار، ۱ سیب',380,19,'ساندویچ تن'],
+    ['جو دوسر ۶ قاشق غذاخوری پخته با ۱ لیوان شیر کم‌چرب، ۱ موز، ۳ خرما',520,17,'جو دوسر و موز'],
+    ['ماست کم‌چرب ۱ کاسه کوچک، جو دوسر ۴ قاشق غذاخوری، ۱ سیب رنده‌شده',355,12,'ماست و جو']],
+ 2:MAIN,4:MAIN};
+const SWAPS=[['پروتئین',['۱ تکه سینه مرغ کف دست به کلفتی ۲ انگشت','۱ فیله ماهی کف دست','۱ تکه گوشت لخم کف دست','۱ و نیم قوطی تن ماهی (روغنش گرفته)','۲ تخم‌مرغ و ۴ سفیده با هم']],['نشاسته',['برنج ۱ لیوان','نان ۲ کف دست','۲ سیب‌زمینی متوسط','ماکارونی پخته ۱ لیوان','جو دوسر ۷ قاشق غذاخوری']],['چربی',['۱ قاشق غذاخوری روغن زیتون','۳ مغز گردو','۱۲ دانه بادام','۱ قاشق غذاخوری کره بادام‌زمینی']],['لبنیات',['ماست ۱ کاسه کوچک (۸ قاشق)','۱ لیوان شیر کم‌چرب','۲ لیوان دوغ']],['میوه',['۱ سیب','۱ پرتقال','۱ موز کوچک','۳ خرما','۱ لیوان انگور']]];
+const OMEGA0=new Date(2026,11,15);
+function sups(d){
+ const sc=SCHED[d.getDay()],T=TIMES[sc.t],L=[['cr','کراتین ۳ تا ۵ گرم','۷:۳۰',450,'با صبحانه و یک لیوان آب'],['a1','الگومد','۱۰:۰۰',600,''],['a2','الگومد','۱۷:۰۰',1020,'']];
+ if((((dd(OMEGA0,d))%2)+2)%2===0)L.push(['om','امگا ۳',T[2],TM[sc.t][2],'با ناهار (یک روز در میان)']);
+ if(sc.g)L.push(['wh','پروتئین وی ۱ اسکوپ با آب',sc.t==='thu'?'۱۶:۳۰':'۲۰:۱۵',sc.t==='thu'?990:1215,'درست بعد باشگاه · ۱۲۰ کالری، ۲۴ گرم پروتئین']);
+ return L.sort((a,b)=>a[3]-b[3]);
+}
+const EXS=['اسکوات','پرس سینه هالتر','پرس سینه دمبل','پرس سرشانه','ددلیفت','بارفیکس','زیربغل سیم‌کش','پارویی هالتر','پرس پا','جلو بازو','پشت بازو','لانج'];
+const SHOP=[
+ ['پروتئین',['سینه مرغ ۱.۵ تا ۲ کیلو','گوشت قرمز لخم ۵۰۰ گرم','ماهی قزل‌آلا ۱ عدد','تخم‌مرغ ۱ شانه','تن ماهی ۲ قوطی']],
+ ['لبنیات',['ماست کم‌چرب ۳ کیلو','شیر کم‌چرب ۲ لیتر','پنیر سفید ۳۰۰ گرم']],
+ ['نشاسته',['برنج ۱ کیلو (خام)','نان برای ۷ روز','جو دوسر ۵۰۰ گرم','سیب‌زمینی ۲ کیلو','عدس ۲۵۰ گرم']],
+ ['میوه',['سیب ۷ عدد','موز ۵ عدد','پرتقال ۴ عدد','خرما ۲۵۰ گرم']],
+ ['سبزی',['خیار','گوجه','کاهو','پیاز','سبزی خوردن','سبزی قورمه']],
+ ['چربی و مغزها',['گردو ۱۵۰ گرم','بادام ۱۰۰ گرم','روغن زیتون','کره بادام‌زمینی']]
+];
+const SHOPF=SHOP.flatMap(c=>c[1]);
+
+let S={days:{},weights:{},shop:{},gym:{}};
+const LS='diet-app-v1';
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&typeof j==='object')S={days:j.days||{},weights:j.weights||{},shop:j.shop||{},gym:j.gym||{}}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let db=null,col=null;const pend={},chain={},dirty=new Set(),gone=new Set();
+const setStatus=t=>{$('#status').textContent=t};
+function persist(k,obj){
+ saveLocal();dirty.add(k);if(obj==null)gone.add(k);else gone.delete(k);
+ if(!col)return;
+ clearTimeout(pend[k]);
+ pend[k]=setTimeout(()=>{
+  const ref=db.doc(col+'/'+k);
+  chain[k]=(chain[k]||Promise.resolve()).then(()=>obj==null?ref.delete():ref.set(obj)).then(()=>setStatus('همه چیز در حساب شما ذخیره شد')).catch(()=>setStatus('ذخیره آنلاین نشد؛ روی همین دستگاه نگه داشته شد'));
+ },500);
+}
+const GROUPS=[['days','d'],['weights','w'],['shop','s'],['gym','g']];
+
+let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate());
+let wkOff=0;
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const satOf=d=>addD(d,-((d.getDay()+1)%7));
+const dayState=k=>S.days[k]||{};
+function setDay(k,patch){const v=Object.assign({},S.days[k]||{},patch);S.days[k]=v;persist('d'+k,v)}
+
+const weekScore=s0=>{let n=0;for(let i=0;i<7;i++){const st=dayState(key(addD(s0,i)));if((st.m||[]).filter(Boolean).length>=4)n++}return n};
+function mealOf(M,i,st){const al=(st.alt||{})[i],L=ALT[i]||[];if(al!=null&&L[al]){const x=L[al];return i===4?[x[0]+'، به‌علاوه یک‌چهارم لیوان برنج یا نصف کف دست نان',x[1]+130,x[2]+2]:x}return M.m[i]}
+function renderToday(){
+ const d=cur,k=key(d),sc=SCHED[d.getDay()],M=MENUS[sc.m],T=TIMES[sc.t],st=dayState(k),done=st.m||[],sp=st.s||{};
+ const n=dd(START,d)+1,isToday=k===key(today());
+ $('#dayN').textContent=n>=1?'روز '+F(n):'شروع از ۲۳ آذر';
+ $('#dayDate').textContent=jLong.format(d);
+ const left=dd(d,SCAN);
+ $('#dayChips').innerHTML=(sc.g?`<span class="chip tr">روز تمرین · باشگاه ساعت ${sc.g}</span>`:'<span class="chip rs">روز استراحت</span>')+
+  `<span class="chip">منوی ${M.n}</span>`+(left>0?`<span class="chip">${F(left)} روز تا اسکن بعدی</span>`:left===0?'<span class="chip">امروز روز اسکن است</span>':'')+
+  `<span class="chip">امتیاز این هفته ${F(weekScore(satOf(d)))} از ${F(7)}</span>`;
+ const cnt=[0,1,2,3,4].filter(i=>done[i]).length;
+ const C=2*Math.PI*50;
+ $('#ring').innerHTML=`<circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/>
+ <circle cx="60" cy="60" r="50" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" stroke-opacity="${cnt?1:0}" stroke-dasharray="${C*cnt/5} ${C}" transform="rotate(-90 60 60)"/>
+ <text x="60" y="62" text-anchor="middle" font-size="24" font-weight="800">${F(cnt)} از ${F(5)}</text>
+ <text x="60" y="80" text-anchor="middle" font-size="11" style="fill:var(--mu)">وعده خورده‌شده</text>`;
+ let kc=0,pr=0;M.m.forEach((_,i)=>{const m=mealOf(M,i,st);if(done[i]&&!(i===4&&st.f)){kc+=m[1];pr+=m[2]}});
+ if(sc.g&&sp.wh){kc+=120;pr+=24}
+ $('#stats').innerHTML=`<div class="stat"><b>${F(kc)}${st.f&&done[4]?' + آزاد':''}</b><span>از ${F(M.k)} کالری</span><div class="bar"><i style="width:${Math.min(100,kc/M.k*100)}%"></i></div></div>
+ <div class="stat"><b>${F(pr)} گرم</b><span>از ${F(M.p)} گرم پروتئین</span><div class="bar"><i style="width:${Math.min(100,pr/M.p*100)}%"></i></div></div>`;
+ // next meal
+ const nx=$('#nextCard');
+ if(isToday){
+  const now=new Date(),mins=now.getHours()*60+now.getMinutes(),tm=TM[sc.t];
+  let i=[0,1,2,3,4].find(j=>!done[j]&&tm[j]>=mins-45);
+  if(i==null)i=[0,1,2,3,4].find(j=>!done[j]&&j===4&&mins<1380);
+  if(i==null){nx.innerHTML=cnt===5?'<b>برنامه غذایی امروز کامل شد</b><span>آفرین. فردا هم همین‌طور.</span>':'<b>وقت وعده‌های امروز گذشته</b><span>اگر وعده‌ای را خوردی و تیک نزدی، الان تیک بزن.</span>'}
+  else{const df=tm[i]-mins,m=mealOf(M,i,st),free=i===4&&st.f;
+   const when=df<=0?'الان وقتش است':df<60?F(df)+' دقیقه دیگر':F(Math.floor(df/60))+' ساعت'+(df%60?' و '+F(df%60)+' دقیقه':'')+' دیگر';
+   nx.innerHTML=`<span>وعده بعدی · ${when}</span><b>${NAMES[i]}، ساعت ${T[i]}</b><span>${free?'وعده آزاد بیرون':m[0]}</span>`}
+  nx.style.display='';
+ }else{nx.style.display='none'}
+ const tips=[];
+ if(d.getDay()===4)tips.push('ساعت ۱۴ یک موز یا ۲ خرما بخور و آن را از میان‌وعده عصر کم کن.');
+ if(d.getDay()===6||d.getDay()===3)tips.push('روز آشپزی: مرغ و برنج ناهار ۲ تا ۳ روز آینده را امروز یکجا بپز و در ظرف‌های جدا بگذار.');
+ $('#thuTip').innerHTML=tips.map(t=>`<div class="tip">${t}</div>`).join('');
+ $('#meals').innerHTML=M.m.map((_,i)=>{
+  const free=i===4&&st.f,m=mealOf(M,i,st),al=(st.alt||{})[i];
+  const foods=free?'وعده آزاد بیرون: پیتزا ۳ تا ۴ برش، برگر تکی یا ۲ تا ۳ تکه سوخاری، با سالاد. نوشابه زیرو یا دوغ.':m[0];
+  const alts=!free?`<div class="alts"><span>کل وعده رو با یکی از این‌ها عوض کن:</span>${[`<button type="button" class="ab${al==null?' on':''}" data-m="${i}" data-a="-1">منوی امروز</button>`,...(ALT[i]||[]).map((x,j)=>`<button type="button" class="ab${al===j?' on':''}" data-m="${i}" data-a="${j}">${x[3]}</button>`)].join('')}</div>`:'';
+  return `<div class="meal${done[i]?' done':''}"><div class="tm">${T[i]}</div><div><h3>${NAMES[i]}${SUB[sc.t][i]?`<small>${SUB[sc.t][i]}</small>`:''}</h3><p>${foods}</p><div class="kc">${free?'حدود ۸۰۰ تا ۱۱۰۰ کالری':`${F(m[1])} کالری · ${F(m[2])} گرم پروتئین`}</div>
+  ${free?'':`<details><summary>غذای دیگه</summary>${alts}</details><details><summary>یه چیزش رو نداری؟</summary><p class="sx">از هر گروه فقط یکی رو بردار، جای همون چیزی که نداری. بقیه وعده همون می‌مونه.</p><div class="sg">${SWAPS.map(x=>`<div><b>${x[0]}، فقط یکی:</b><ul>${x[1].map(o=>`<li>${o}</li>`).join('')}</ul></div>`).join('')}</div></details>`}</div>
+  <button class="tick" type="button" data-i="${i}" aria-pressed="${!!done[i]}" aria-label="${NAMES[i]} را خوردم"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`}).join('');
+ $('#sups').innerHTML=sups(d).map(x=>`<label class="sup${sp[x[0]]?' x':''}"><input type="checkbox" data-s="${x[0]}" ${sp[x[0]]?'checked':''}><b>${x[2]}</b><span>${x[1]}${x[4]?`<small>${x[4]}</small>`:''}</span></label>`).join('');
+ const fc=$('#freeCard');
+ if(d.getDay()===4||d.getDay()===5){
+  const other=key(d.getDay()===4?addD(d,1):addD(d,-1));
+  fc.style.display='';
+  fc.innerHTML=`<h2>وعده آزاد هفتگی</h2><label class="sw"><input type="checkbox" id="freeT" ${st.f?'checked':''}> شام امروز بیرون می‌خورم</label>`+
+   (st.f?'<div class="tip">صبحانه نان را نصف کن، ناهار برنج نصف لیوان، میان‌وعده عصر فقط میوه. پروتئین را کم نکن.</div>':'')+
+   (dayState(other).f&&!st.f?'<div class="tip">وعده آزاد این هفته را '+(d.getDay()===4?'جمعه':'پنج‌شنبه')+' گذاشته‌ای.</div>':'');
+ }else{fc.style.display='none';fc.innerHTML=''}
+ const a=st.a||0;
+ $('#cups').innerHTML=Array.from({length:12},(_,i)=>`<button class="cup${i<a?' f':''}" type="button" data-c="${i}" aria-label="لیوان ${F(i+1)}"></button>`).join('');
+ $('#cupTxt').textContent=`${F(a)} لیوان (${F(a*0.25)} لیتر) از هدف ۱۰ تا ۱۲ لیوان`;
+ const ta=$('#dayNote');if(document.activeElement!==ta)ta.value=st.n||'';
+}
+$('#meals').addEventListener('click',e=>{const b=e.target.closest('.ab');if(!b)return;const k=key(cur),alt=Object.assign({},dayState(k).alt||{}),i=+b.dataset.m,j=+b.dataset.a;if(j<0)delete alt[i];else alt[i]=j;setDay(k,{alt});renderToday()});
+$('#sups').addEventListener('change',e=>{const id=e.target.dataset.s;if(!id)return;const k=key(cur),sp=Object.assign({},dayState(k).s||{});sp[id]=e.target.checked;setDay(k,{s:sp});renderToday()});
+setInterval(()=>{if(view==='today'&&!document.querySelector('details[open]'))renderToday()},60000);
+$('#meals').addEventListener('click',e=>{const b=e.target.closest('.tick');if(!b)return;const k=key(cur),m=(dayState(k).m||[]).slice();const i=+b.dataset.i;m[i]=!m[i];for(let j=0;j<5;j++)m[j]=!!m[j];setDay(k,{m});renderToday()});
+$('#cups').addEventListener('click',e=>{const b=e.target.closest('.cup');if(!b)return;const k=key(cur),i=+b.dataset.c,a=dayState(k).a||0;setDay(k,{a:a===i+1?i:i+1});renderToday()});
+$('#freeCard').addEventListener('change',e=>{if(e.target.id==='freeT'){setDay(key(cur),{f:e.target.checked});renderToday()}});
+let nt;$('#dayNote').addEventListener('input',e=>{const k=key(cur),v=e.target.value;clearTimeout(nt);nt=setTimeout(()=>setDay(k,{n:v}),400)});
+$('#prevD').onclick=()=>{cur=addD(cur,-1);renderToday()};
+$('#nextD').onclick=()=>{cur=addD(cur,1);renderToday()};
+$('#todayD').onclick=()=>{cur=today();renderToday()};
+
+function renderWeek(){
+ const s=addD(satOf(today()),wkOff*7),t=key(today()),sc0=weekScore(s);
+ $('#wScore').innerHTML=`<b>${F(sc0)} از ${F(7)}</b><span>روز کامل این هفته (دست‌کم ۴ وعده از ۵)</span><div class="bar"><i style="width:${sc0/7*100}%"></i></div>`;
+ $('#weekList').innerHTML=Array.from({length:7},(_,i)=>{
+  const d=addD(s,i),k=key(d),sc=SCHED[d.getDay()],st=dayState(k),c=[0,1,2,3,4].filter(j=>(st.m||[])[j]).length;
+  return `<button class="wd${k===t?' today':''}" type="button" data-k="${k}"><div><div class="n">${jWd.format(d)}</div><div class="s">${jShort.format(d)}</div></div>
+  <div><div>${MENUS[sc.m].n}${sc.g?` · باشگاه ${sc.g}`:''}${st.f?' · وعده آزاد':''}</div><div class="bar"><i style="width:${c*20}%"></i></div></div><div class="pc">${F(c)} از ${F(5)}</div></button>`}).join('');
+}
+$('#weekList').addEventListener('click',e=>{const b=e.target.closest('.wd');if(!b)return;cur=parse(b.dataset.k);location.hash='today'});
+$('#prevW').onclick=()=>{wkOff--;renderWeek()};$('#nextW').onclick=()=>{wkOff++;renderWeek()};$('#thisW').onclick=()=>{wkOff=0;renderWeek()};
+
+const BASE={d:'2026-11-06',w:70.8};
+function wlist(){return Object.entries(S.weights).filter(([,v])=>v&&(v.w||v.wa)).sort((a,b)=>a[0]<b[0]?-1:1)}
+function drawChart(){
+ const svg=$('#chart'),W=svg.clientWidth||600,H=220,P=34;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const pts=[BASE,...wlist().filter(([,v])=>v.w).map(([d,v])=>({d,w:+v.w}))];
+ if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#a8c4ba" font-size="15" font-family="Vazirmatn,sans-serif">با ثبت اولین وزن، نمودار اینجا کشیده می‌شود</text>`;return}
+ const t0=parse(pts[0].d),t1=parse(pts[pts.length-1].d),span=Math.max(1,dd(t0,t1));
+ const ws=pts.map(p=>p.w),lo=Math.min(...ws)-0.5,hi=Math.max(...ws)+0.5;
+ const X=p=>P+(W-2*P)*dd(t0,parse(p.d))/span,Y=w=>H-P-(H-2*P)*(w-lo)/(hi-lo);
+ const line=pts.map((p,i)=>(i?'L':'M')+X(p).toFixed(1)+' '+Y(p.w).toFixed(1)).join(' ');
+ const l=pts[pts.length-1];
+ svg.innerHTML=`<path d="${line}" fill="none" stroke="#c9f36b" stroke-width="3" stroke-linejoin="round"/>`+
+  pts.map((p,i)=>`<circle cx="${X(p)}" cy="${Y(p.w)}" r="${i?5:6}" fill="${i?'#c9f36b':'#ff8f6e'}"/>`).join('')+
+  `<text x="${X(pts[0])}" y="${Y(pts[0].w)-12}" fill="#ff8f6e" font-size="13" font-family="Vazirmatn,sans-serif">اسکن ${F(pts[0].w)}</text>`+
+  `<text x="${X(l)}" y="${Y(l.w)-12}" text-anchor="end" fill="#f0f6f3" font-size="14" font-weight="700" font-family="Vazirmatn,sans-serif">${F(l.w)} کیلو</text>`+
+  `<text x="${P}" y="${H-8}" fill="#a8c4ba" font-size="12" font-family="Vazirmatn,sans-serif">${jShort.format(t0)}</text><text x="${W-P}" y="${H-8}" text-anchor="end" fill="#a8c4ba" font-size="12" font-family="Vazirmatn,sans-serif">${jShort.format(t1)}</text>`;
+}
+const chartRO=new ResizeObserver(()=>{if(view==='track')drawChart()});chartRO.observe($('#chart'));
+function advice(){
+ const ws=wlist().filter(([,v])=>v.w);
+ if(!ws.length)return 'یادت باشد ۳ هفته اول کراتین معمولا ۱ تا ۲ کیلو آب اضافه می‌کند و چربی نیست. هر جمعه صبح وزن و دور کمر را اینجا ثبت کن. بعد از ۲ هفته، اینجا می‌گویم کالری را تغییر بدهی یا نه.';
+ const [lk,lv]=ws[ws.length-1],ld=parse(lk);let ref=null;
+ for(const e of ws)if(dd(parse(e[0]),ld)>=14)ref=e;
+ if(!ref)return 'برای قضاوت دست‌کم ۲ هفته داده لازم است. فعلا طبق برنامه ادامه بده.';
+ const days=dd(parse(ref[0]),ld),rate=(lv.w-ref[1].w)/days*30;
+ if(dd(START,ld)<21&&rate>=0.3)return `وزن ماهی حدود ${F(rate.toFixed(1))} کیلو بالا رفته، ولی در ۳ هفته اول کراتین معمولا ۱ تا ۲ کیلو آب در عضله جمع می‌شود. فعلا دست نزن.`;
+ let wr=null;if(lv.wa&&ref[1].wa)wr=(lv.wa-ref[1].wa)/days*30;
+ const r=F(rate.toFixed(1));
+ if(rate>1.5||(wr!=null&&wr>2))return `روند سریع‌تر از هدف است (ماهی حدود ${r} کیلو${wr!=null?'، دور کمر ماهی '+F(wr.toFixed(1))+' سانت':''}). روزی ۱۵۰ کالری کم کن، مثلا نصف نان صبحانه.`;
+ if(rate<0.3)return `وزن تقریبا ثابت مانده (ماهی حدود ${r} کیلو). روزی ۱۵۰ کالری اضافه کن، مثلا ۱ موز یا یک‌چهارم لیوان برنج بیشتر در شام.`;
+ return `روند خوب است (ماهی حدود ${r} کیلو). دست نزن و ادامه بده.`;
+}
+function renderTrack(){
+ const di=$('#trDate');if(!di.value)di.value=key(today());$('#trDateL').textContent=jLong.format(parse(di.value));
+ $('#adv').textContent=advice();
+ const rows=wlist().reverse();
+ $('#trList').innerHTML=rows.length?rows.map(([k,v])=>`<tr><td>${jShort.format(parse(k))}</td><td>${v.w?F(v.w):'-'}</td><td>${v.wa?F(v.wa):'-'}</td><td><button class="del" type="button" data-k="${k}">حذف</button></td></tr>`).join(''):`<tr><td colspan="4" class="empty">هنوز چیزی ثبت نشده. مبدأ: اسکن ۱۵ آبان با ${F(70.8)} کیلو.</td></tr>`;
+ drawChart();
+}
+$('#trForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#trDate').value;if(!k)return;const w=parseFloat($('#trW').value),wa=parseFloat($('#trWa').value);if(!(w>0)&&!(wa>0))return;
+ const v={};if(w>0)v.w=w;if(wa>0)v.wa=wa;S.weights[k]=v;persist('w'+k,v);$('#trW').value='';$('#trWa').value='';renderTrack()});
+let undo=null,tt;
+function toast(t,fn){undo=fn;$('#toastT').textContent=t;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('#toast').style.display='none';undo=null},6000)}
+$('#toastB').onclick=()=>{if(undo)undo();undo=null;$('#toast').style.display='none'};
+$('#trList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const k=b.dataset.k,old=S.weights[k];delete S.weights[k];persist('w'+k,null);renderTrack();
+ toast('ثبت '+jShort.format(parse(k))+' حذف شد',()=>{S.weights[k]=old;persist('w'+k,old);renderTrack()})});
+
+function renderShop(){
+ const wk=key(satOf(today())),st=S.shop[wk]||{},got=st.g||[];
+ $('#shopWk').textContent='هفته از '+jShort.format(parse(wk));
+ let idx=0;
+ $('#shopList').innerHTML=SHOP.map(([c,items])=>`<h3>${c}</h3>`+items.map(it=>{const i=idx++;return `<label class="${got.includes(i)?'x':''}"><input type="checkbox" data-i="${i}" ${got.includes(i)?'checked':''}><span>${it}</span></label>`}).join('')).join('');
+}
+$('#shopList').addEventListener('change',e=>{const i=+e.target.dataset.i,wk=key(satOf(today()));let g=((S.shop[wk]||{}).g||[]).filter(x=>x!==i);if(e.target.checked)g.push(i);const v={g};S.shop[wk]=v;persist('s'+wk,v);renderShop()});
+$('#shopReset').onclick=()=>{const wk=key(satOf(today())),old=S.shop[wk];const v={g:[]};S.shop[wk]=v;persist('s'+wk,v);renderShop();toast('لیست خرید از اول شد',()=>{S.shop[wk]=old||{g:[]};persist('s'+wk,S.shop[wk]);renderShop()})};
+
+function gAll(){const L=[];for(const [k,v] of Object.entries(S.gym))for(const e of (v&&v.e)||[])L.push(Object.assign({d:k},e));return L.sort((a,b)=>a.d<b.d?-1:1)}
+function gPrev(){const n=$('#gEx').value.trim(),dk=$('#gDate').value;const el=$('#gPrev');if(!n){el.textContent='اسم حرکت را بنویس تا رکورد دفعه قبلش را ببینی.';return}
+ const L=gAll().filter(e=>e.n===n&&e.d<dk);if(!L.length){el.textContent='اولین بار است که «'+n+'» را ثبت می‌کنی.';return}
+ const l=L[L.length-1];el.textContent=`دفعه قبل (${jShort.format(parse(l.d))}): ${l.w?F(l.w)+' کیلو، ':''}${F(l.s)} ست × ${F(l.r)} تکرار. امروز کمی بیشتر.`;
+ if(!$('#gW').value&&l.w)$('#gW').value=l.w}
+function renderGym(){
+ const di=$('#gDate');if(!di.value)di.value=key(today());const dk=di.value;$('#gDateL').textContent=jLong.format(parse(dk));
+ $('#exList').innerHTML=[...new Set([...EXS,...gAll().map(e=>e.n)])].map(x=>`<option value="${esc(x)}">`).join('');
+ $('#gTitle').textContent='حرکت‌های این روز';
+ const es=((S.gym[dk]||{}).e)||[];
+ $('#gList').innerHTML=es.length?es.map((e,i)=>`<tr><td>${esc(e.n)}</td><td>${e.w?F(e.w)+' کیلو':'-'}</td><td>${F(e.s)} × ${F(e.r)}</td><td><button class="del" type="button" data-i="${i}">حذف</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">هنوز حرکتی برای این روز ثبت نشده.</td></tr>';
+ const best={};for(const e of gAll()){const b=best[e.n]||(best[e.n]={w:0,d:e.d});if((+e.w||0)>=b.w)b.w=+e.w||0;b.d=e.d}
+ const bk=Object.keys(best);
+ $('#gBest').innerHTML=bk.length?bk.map(n=>`<tr><td>${esc(n)}</td><td>${best[n].w?F(best[n].w)+' کیلو':'-'}</td><td>${jShort.format(parse(best[n].d))}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">بعد از اولین جلسه اینجا پر می‌شود.</td></tr>';
+ gPrev();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b)return;const el=$('#'+b.dataset.dp);el.value=key(addD(parse(el.value||key(today())),+b.dataset.s));b.dataset.dp==='gDate'?renderGym():renderTrack()});$('#gEx').addEventListener('input',()=>{$('#gW').value='';gPrev()});
+$('#gForm').addEventListener('submit',e=>{e.preventDefault();const dk=$('#gDate').value,n=$('#gEx').value.trim(),r=parseInt($('#gR').value),st=parseInt($('#gS').value)||1,w=parseFloat($('#gW').value)||0;if(!dk||!n||!(r>0))return;
+ const v={e:[...(((S.gym[dk]||{}).e)||[]),{n,w,s:st,r}]};S.gym[dk]=v;persist('g'+dk,v);$('#gR').value='';renderGym();$('#gEx').focus()});
+$('#gList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const dk=$('#gDate').value,old=S.gym[dk],es=(old.e||[]).slice();es.splice(+b.dataset.i,1);const v={e:es};S.gym[dk]=v;persist('g'+dk,v);renderGym();toast('حرکت حذف شد',()=>{S.gym[dk]=old;persist('g'+dk,old);renderGym()})});
+
+function renderNotes(){
+ const ns=Object.entries(S.days).filter(([,v])=>v&&v.n&&v.n.trim()).sort((a,b)=>a[0]<b[0]?1:-1);
+ const box=$('#noteList');box.innerHTML='';
+ if(!ns.length){box.innerHTML='<div class="empty">هنوز یادداشتی ننوشته‌ای.</div>';return}
+ for(const [k,v] of ns){const d=document.createElement('div');d.className='note';const b=document.createElement('b');b.textContent=jLong.format(parse(k));d.append(b,document.createTextNode(v.n));box.append(d)}
+}
+
+const bkText=()=>JSON.stringify({app:'diet-app',v:1,at:new Date().toISOString(),data:S});
+const bkMsg=t=>{$('#bkMsg').textContent=t};
+$('#bkCopy').onclick=async()=>{const t=bkText();try{await navigator.clipboard.writeText(t);bkMsg('کپی شد. حالا متن را برای Claude بفرست.')}catch(e){$('#bkIn').value=t;$('#bkIn').select();bkMsg('کپی خودکار نشد؛ متن داخل کادر بالاست، خودت کپی کن.')}};
+$('#bkFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkText()],{type:'application/json'}));a.download='diet-backup-'+key(today())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);bkMsg('فایل پشتیبان ذخیره شد.')};
+function restore(txt){let j;try{j=JSON.parse(String(txt).trim())}catch(e){bkMsg('متن پشتیبان درست نیست. کامل کپی‌اش کن.');return}
+ const d=j&&j.data;if(!d||typeof d!=='object'){bkMsg('این متن پشتیبان این اپ نیست.');return}
+ const old=JSON.stringify(S);
+ S={days:d.days||{},weights:d.weights||{},shop:d.shop||{},gym:d.gym||{}};saveLocal();route();bkMsg('اطلاعات برگشت.');
+ toast('اطلاعات از پشتیبان برگشت',()=>{S=JSON.parse(old);saveLocal();route()})}
+$('#bkRestore').onclick=()=>restore($('#bkIn').value);
+$('#bkFileIn').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value=''};
+const VIEWS=['today','week','track','shop','gym','guide','notes'];let view='today';
+const R={today:renderToday,week:renderWeek,track:renderTrack,shop:renderShop,gym:renderGym,guide:()=>{},notes:renderNotes};
+function route(){
+ const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'today';
+ document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));
+ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ R[view]();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+route();
+setStatus('روی همین دستگاه ذخیره می‌شود');
+
+setStatus('اطلاعات روی همین گوشی ذخیره می‌شود. هر چند هفته از تب «یادداشت‌ها» پشتیبان بگیر.');
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
