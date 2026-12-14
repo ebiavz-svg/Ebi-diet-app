@@ -331,11 +331,12 @@ form.gf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;alig
  <textarea id="bkIn" placeholder="متن پشتیبان"></textarea>
  <div class="dnav"><button class="btn" type="button" id="bkRestore">بازگردانی</button><label class="btn" style="display:inline-flex;align-items:center">از فایل<input type="file" id="bkFileIn" accept=".json,application/json,text/plain" hidden></label></div>
  <div class="kc" id="bkMsg" role="status" style="color:var(--mu)"></div>
+ <div class="adv" id="bkInfo"></div>
 </div>
 </section>
 </main>
 <div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB">برگردان</button></div>
-<footer id="status">در حال آماده‌سازی…</footer>
+<footer><span id="status"></span> · نسخه ۳</footer><footer hidden id="status0">در حال آماده‌سازی…</footer>
 
 <script>
 {
@@ -612,7 +613,10 @@ $('#gForm').addEventListener('submit',e=>{e.preventDefault();const dk=$('#gDate'
  const v={e:[...(((S.gym[dk]||{}).e)||[]),{n,w,s:st,r}]};S.gym[dk]=v;persist('g'+dk,v);$('#gR').value='';renderGym();$('#gEx').focus()});
 $('#gList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const dk=$('#gDate').value,old=S.gym[dk],es=(old.e||[]).slice();es.splice(+b.dataset.i,1);const v={e:es};S.gym[dk]=v;persist('g'+dk,v);renderGym();toast('حرکت حذف شد',()=>{S.gym[dk]=old;persist('g'+dk,old);renderGym()})});
 
+function renderBk(){const b=LSget('diet-bk-at'),f=LSget('diet-first'),base=b||f,due=base?addD(parse(base),14):today(),left=dd(today(),due);
+ $('#bkInfo').textContent=(b?'آخرین پشتیبان: '+jLong.format(parse(b))+'. ':'هنوز پشتیبان نگرفته‌ای. ')+(left>0?'یادآور بعدی: '+jLong.format(due)+' ('+F(left)+' روز دیگر).':'یادآور الان فعال است.')}
 function renderNotes(){
+ renderBk();
  const ns=Object.entries(S.days).filter(([,v])=>v&&v.n&&v.n.trim()).sort((a,b)=>a[0]<b[0]?1:-1);
  const box=$('#noteList');box.innerHTML='';
  if(!ns.length){box.innerHTML='<div class="empty">هنوز یادداشتی ننوشته‌ای.</div>';return}
@@ -621,8 +625,8 @@ function renderNotes(){
 
 const bkText=()=>JSON.stringify({app:'diet-app',v:1,at:new Date().toISOString(),data:S});
 const bkMsg=t=>{$('#bkMsg').textContent=t};
-$('#bkCopy').onclick=async()=>{const t=bkText();try{await navigator.clipboard.writeText(t);LSset('diet-bk-at',key(today()));bkMsg('کپی شد. حالا متن را برای Claude بفرست.')}catch(e){$('#bkIn').value=t;$('#bkIn').select();bkMsg('کپی خودکار نشد؛ متن داخل کادر بالاست، خودت کپی کن.')}};
-$('#bkFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkText()],{type:'application/json'}));a.download='diet-backup-'+key(today())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);LSset('diet-bk-at',key(today()));bkMsg('فایل پشتیبان ذخیره شد.')};
+$('#bkCopy').onclick=async()=>{const t=bkText();try{await navigator.clipboard.writeText(t);LSset('diet-bk-at',key(today()));renderBk();bkMsg('کپی شد. حالا متن را برای Claude بفرست.')}catch(e){$('#bkIn').value=t;$('#bkIn').select();bkMsg('کپی خودکار نشد؛ متن داخل کادر بالاست، خودت کپی کن.')}};
+$('#bkFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkText()],{type:'application/json'}));a.download='diet-backup-'+key(today())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);LSset('diet-bk-at',key(today()));renderBk();bkMsg('فایل پشتیبان ذخیره شد.')};
 function restore(txt){let j;try{j=JSON.parse(String(txt).trim())}catch(e){bkMsg('متن پشتیبان درست نیست. کامل کپی‌اش کن.');return}
  const d=j&&j.data;if(!d||typeof d!=='object'){bkMsg('این متن پشتیبان این اپ نیست.');return}
  const old=JSON.stringify(S);
